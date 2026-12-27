@@ -20,6 +20,7 @@ It compiles to a **single standalone executable** (Go + Fyne). No Python runtime
 - Auto-refresh every 2 s (toggleable) plus manual refresh
 - Search by name, port, driver, serial, mount point or protocol
 - Expand / collapse all, export the current snapshot as JSON, copy selected device details
+- **Info** dialog with the author (Vincenzo Calendini) and a clickable link to the GitHub repository
 
 ## Build
 

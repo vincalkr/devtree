@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"image/color"
+	"net/url"
 	"sort"
 	"strings"
 	"time"
@@ -33,6 +34,7 @@ type state struct {
 	expandBtn   *widget.Button
 	collapseBtn *widget.Button
 	exportBtn   *widget.Button
+	infoBtn     *widget.Button
 	langSelect  *widget.Select
 	prefs       fyne.Preferences
 	dark        bool
@@ -142,6 +144,7 @@ func (s *state) buildToolbar() fyne.CanvasObject {
 	s.exportBtn = widget.NewButtonWithIcon(i18n.T("ui.export"), theme.DocumentSaveIcon(), func() {
 		s.exportJSON()
 	})
+	s.infoBtn = widget.NewButtonWithIcon(i18n.T("ui.info"), theme.InfoIcon(), s.showInfo)
 
 	s.themeCheck = widget.NewCheck(i18n.T("ui.dark"), func(checked bool) {
 		s.setDark(checked)
@@ -174,7 +177,7 @@ func (s *state) buildToolbar() fyne.CanvasObject {
 	s.langSelect.SetSelected(currentName)
 
 	left := container.NewHBox(s.refreshBtn, s.auto, widget.NewSeparator())
-	right := container.NewHBox(s.themeCheck, widget.NewSeparator(), s.langSelect, s.expandBtn, s.collapseBtn, s.exportBtn)
+	right := container.NewHBox(s.themeCheck, widget.NewSeparator(), s.langSelect, s.expandBtn, s.collapseBtn, s.exportBtn, s.infoBtn)
 	return container.NewVBox(
 		container.NewBorder(nil, nil, left, right, container.NewPadded(s.search)),
 		widget.NewSeparator(),
@@ -188,6 +191,7 @@ func (s *state) refreshLabels() {
 	s.expandBtn.SetText(i18n.T("ui.expand"))
 	s.collapseBtn.SetText(i18n.T("ui.collapse"))
 	s.exportBtn.SetText(i18n.T("ui.export"))
+	s.infoBtn.SetText(i18n.T("ui.info"))
 	s.themeCheck.SetText(i18n.T("ui.dark"))
 	s.updateStatus()
 }
@@ -205,6 +209,20 @@ func (s *state) setDark(dark bool) {
 	}
 	s.tree.Refresh()
 	s.renderDetails()
+}
+
+const repoURL = "https://github.com/vincalkr/devtree"
+
+func (s *state) showInfo() {
+	u, _ := url.Parse(repoURL)
+	form := widget.NewForm(
+		widget.NewFormItem(i18n.T("info.author"), widget.NewLabel("Vincenzo Calendini")),
+		widget.NewFormItem(i18n.T("info.repo"), widget.NewHyperlink(repoURL, u)),
+		widget.NewFormItem(i18n.T("info.license"), widget.NewLabel("MIT")),
+	)
+	title := widget.NewLabelWithStyle("DevTree", fyne.TextAlignCenter, fyne.TextStyle{Bold: true})
+	content := container.NewVBox(title, widget.NewSeparator(), form)
+	dialog.NewCustom(i18n.T("info.title"), i18n.T("ui.close"), content, s.window).Show()
 }
 
 func (s *state) refresh(expand bool) {
