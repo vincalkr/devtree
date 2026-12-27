@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DevTree
+Comment=Mappa dispositivi USB, storage e PCIe
+Exec=/run/media/vincenzo/Dati/projects/other/devtree/bin/devtree
+Icon=computer
+Terminal=false
+Categories=System;Monitor;Utility;
