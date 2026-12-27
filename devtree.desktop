@@ -1,8 +1,14 @@
 [Desktop Entry]
 Type=Application
 Name=DevTree
-Comment=Mappa dispositivi USB, storage e PCIe
-Exec=/run/media/vincenzo/Dati/projects/other/devtree/bin/devtree
-Icon=computer
+Comment=USB, storage and PCIe device map
+Comment[it]=Mappa dispositivi USB, storage e PCIe
+Comment[es]=Mapa de dispositivos USB, almacenamiento y PCIe
+Comment[fr]=Carte des appareils USB, stockage et PCIe
+Comment[de]=Karte für USB-, Speicher- und PCIe-Geräte
+Exec=devtree
+Icon=devtree
 Terminal=false
-Categories=System;Monitor;Utility;
+Categories=System;
+Keywords=USB;PCIe;NVMe;SATA;storage;disks;topology;
+StartupNotify=true

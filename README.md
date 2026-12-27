@@ -48,7 +48,19 @@ make test           # run unit tests
 ./bin/devtree -lang en -dump     # choose language for CLI output (it, en, es, fr, de)
 ```
 
-A `devtree.desktop` launcher is included; update its `Exec` path if you move the project.
+## Install and uninstall
+
+`install.sh` compiles the standalone binary and installs it together with `devtree.desktop` and the application icon (PNG at 48/64/128/256 px plus scalable SVG):
+
+```bash
+./install.sh            # system-wide: /usr/local/bin, /usr/share/applications, /usr/share/icons
+./install.sh --user     # current user only: ~/.local
+
+./uninstall.sh          # remove the system-wide installation
+./uninstall.sh --user   # remove the user installation
+```
+
+Both scripts elevate with `sudo` when needed and refresh the desktop/icon caches. User preferences (`~/.config/fyne/devtree.device.map`) are preserved on uninstall. After installation DevTree appears in the application menu as **DevTree**.
 
 ## Data sources
 
@@ -75,7 +87,10 @@ internal/probe/         sysfs/udev/pci.ids readers, correlation, tree model
 internal/i18n/          translation catalog and runtime language switch
 internal/ui/            Fyne desktop interface
 build.sh, Makefile      standalone build
-devtree.desktop         optional desktop launcher
+install.sh, uninstall.sh  system / user installation
+devtree.desktop         desktop launcher
+assets/                 SVG/PNG application icon (hicolor)
+docs/screenshot.png     dark-theme screenshot
 LICENSE                 MIT license
 ```
 
