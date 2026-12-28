@@ -221,7 +221,7 @@ func (s *state) showInfo() {
 		widget.NewFormItem(i18n.T("info.license"), widget.NewLabel("MIT")),
 	)
 	title := "DevTree · " + i18n.T("info.title")
-	content := container.NewBorder(form, nil, nil, nil)
+	content := container.NewBorder(form, widget.NewSeparator(), nil, nil)
 	dialog.NewCustom(title, i18n.T("ui.close"), content, s.window).Show()
 }
 
