@@ -11,6 +11,7 @@ import (
 
 	"devtree/internal/i18n"
 	"devtree/internal/probe"
+	"devtree/internal/version"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -218,6 +219,7 @@ func (s *state) showInfo() {
 	u, _ := url.Parse(repoURL)
 	form := widget.NewForm(
 		widget.NewFormItem(i18n.T("info.author"), widget.NewLabel("Vincenzo Calendini")),
+		widget.NewFormItem(i18n.T("info.version"), widget.NewLabel(version.String())),
 		widget.NewFormItem(i18n.T("info.repo"), widget.NewHyperlink(repoURL, u)),
 		widget.NewFormItem(i18n.T("info.license"), widget.NewLabel("MIT")),
 	)

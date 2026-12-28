@@ -21,6 +21,7 @@ It compiles to a **single standalone executable** (Go + Fyne). No Python runtime
 - Search by name, port, driver, serial, mount point or protocol
 - Expand / collapse all, export the current snapshot as JSON, copy selected device details
 - **Info** dialog with the author (Vincenzo Calendini) and a clickable link to the GitHub repository
+- **Versioning**: every build stamps version (git tag or `VERSION` file), commit and build date; visible in the Info dialog and with `-version`
 
 ## Build
 
@@ -32,7 +33,7 @@ Requires Go 1.24 or newer.
 make build
 ```
 
-`build.sh` builds with `-trimpath -ldflags="-s -w"` and strips the binary. The result is one ~25 MB ELF executable linked only against standard system libraries (`libc`, `libm`, `libGL`, `libX11`); at runtime a Linux desktop with OpenGL/X11 is required.
+`build.sh` builds with `-trimpath -ldflags="-s -w"` and strips the binary. It also injects the version info (`-X devtree/internal/version.…`): the version is the exact git tag on HEAD if present, otherwise the content of the `VERSION` file (otherwise the commit hash); a `+dirty` suffix marks uncommitted changes. Bump the release by editing `VERSION` and tagging: `git tag v$(cat VERSION)`. The result is one ~25 MB ELF executable linked only against standard system libraries (`libc`, `libm`, `libGL`, `libX11`); at runtime a Linux desktop with OpenGL/X11 is required.
 
 ```bash
 make test           # run unit tests
@@ -46,6 +47,7 @@ make test           # run unit tests
 ./bin/devtree -dump              # print the device tree in the terminal
 ./bin/devtree -json              # print the snapshot as JSON
 ./bin/devtree -lang en -dump     # choose language for CLI output (it, en, es, fr, de)
+./bin/devtree -version           # print version, commit and build date
 ```
 
 ## Install and uninstall
@@ -86,9 +88,11 @@ main.go                 CLI flags and entry point
 internal/probe/         sysfs/udev/pci.ids readers, correlation, tree model
 internal/i18n/          translation catalog and runtime language switch
 internal/ui/            Fyne desktop interface
+internal/version/       build info (version, commit, date) injected by build.sh
 build.sh, Makefile      standalone build
 install.sh, uninstall.sh  system / user installation
 devtree.desktop         desktop launcher
+VERSION                 fallback version when HEAD has no git tag
 assets/                 SVG/PNG application icon (hicolor)
 docs/screenshot.png     dark-theme screenshot
 LICENSE                 MIT license

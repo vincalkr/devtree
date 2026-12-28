@@ -11,6 +11,7 @@ import (
 	"devtree/internal/i18n"
 	"devtree/internal/probe"
 	"devtree/internal/ui"
+	"devtree/internal/version"
 )
 
 func main() {
@@ -18,7 +19,13 @@ func main() {
 	jsonOut := flag.Bool("json", false, "print the snapshot as JSON")
 	interval := flag.Int("interval", 2, "seconds between automatic refreshes")
 	lang := flag.String("lang", "it", "language code: it, en, es, fr, de")
+	showVersion := flag.Bool("version", false, "print version information and exit")
 	flag.Parse()
+
+	if *showVersion {
+		fmt.Println(version.String())
+		return
+	}
 
 	i18n.Set(*lang)
 	if *dump || *jsonOut {
