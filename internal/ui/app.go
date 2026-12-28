@@ -465,7 +465,7 @@ func linkGenShort(s string) string {
 }
 
 func (s *state) badgeColor(d *probe.Device) color.Color {
-	// Palette adattata al tema per mantenere il contrasto dei badge.
+	// Palette adapted to the theme to keep badge contrast readable.
 	if s.dark {
 		switch d.Kind {
 		case probe.KindSection:

@@ -10,7 +10,7 @@ for arg in "$@"; do
   case "$arg" in
     --user) USER_MODE=1 ;;
     -h|--help) echo "Usage: ./uninstall.sh [--user]"; exit 0 ;;
-    *) echo "Opzione sconosciuta: $arg" >&2; exit 1 ;;
+    *) echo "Unknown option: $arg" >&2; exit 1 ;;
   esac
 done
 
@@ -20,14 +20,14 @@ if (( USER_MODE )); then
   ICON_DIR="$HOME/.local/share/icons"
 else
   if (( EUID != 0 )); then
-    exec sudo -p "Password per rimuovere DevTree dal sistema: " "$0" "$@"
+    exec sudo -p "Password to remove DevTree from the system: " "$0" "$@"
   fi
   BIN_DIR="/usr/local/bin"
   APP_DIR="/usr/share/applications"
   ICON_DIR="/usr/share/icons"
 fi
 
-echo "== Rimozione da $BIN_DIR, $APP_DIR, $ICON_DIR =="
+echo "== Removing from $BIN_DIR, $APP_DIR, $ICON_DIR =="
 rm -f "$BIN_DIR/devtree" "$APP_DIR/devtree.desktop"
 
 for size in 48x48 64x64 128x128 256x256; do
@@ -41,7 +41,7 @@ if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database "$APP_DIR"
 fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
-  gtk-update-icon-cache -f -t "$ICON_DIR/hicolor" || echo "Nota: aggiornamento cache icone non riuscito"
+  gtk-update-icon-cache -f -t "$ICON_DIR/hicolor" || echo "Note: icon cache update failed"
 fi
 
-echo "== Disinstallato (le preferenze utente sono state conservate) =="
+echo "== Uninstalled (user preferences were kept) =="

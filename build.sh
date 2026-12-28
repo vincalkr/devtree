@@ -3,10 +3,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p bin
 
-# --- Versionamento -----------------------------------------------------------
-# Priorità: tag git esatto su HEAD, altrimenti file VERSION, altrimenti
-# "git describe" (hash del commit). Il marker "+dirty" viene aggiunto se
-# l'albero di lavoro ha modifiche non committate.
+# --- Versioning ---------------------------------------------------------------
+# Priority: exact git tag on HEAD, otherwise the VERSION file, otherwise
+# "git describe" (commit hash). A "+dirty" marker is appended when the
+# working tree has uncommitted changes.
 VERSION="$(git describe --tags --exact-match 2>/dev/null || true)"
 if [[ -z "$VERSION" && -f VERSION ]]; then
   VERSION="$(tr -d '[:space:]' < VERSION)"
@@ -23,7 +23,7 @@ COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
 DATE="$(date -u +%Y-%m-%d)"
 # ------------------------------------------------------------------------------
 
-echo "== Compilazione standalone (Go + Fyne) — versione: $VERSION =="
+echo "== Standalone build (Go + Fyne) — version: $VERSION =="
 go build -trimpath \
   -ldflags "-s -w \
     -X devtree/internal/version.Version=$VERSION \
@@ -31,7 +31,7 @@ go build -trimpath \
     -X devtree/internal/version.Date=$DATE" \
   -o bin/devtree .
 strip bin/devtree 2>/dev/null || true
-echo "== Creato: bin/devtree =="
+echo "== Created: bin/devtree =="
 ./bin/devtree -version
 ls -lh bin/devtree
 ldd bin/devtree

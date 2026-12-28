@@ -10,7 +10,7 @@ for arg in "$@"; do
   case "$arg" in
     --user) USER_MODE=1 ;;
     -h|--help) echo "Usage: ./install.sh [--user]"; exit 0 ;;
-    *) echo "Opzione sconosciuta: $arg" >&2; exit 1 ;;
+    *) echo "Unknown option: $arg" >&2; exit 1 ;;
   esac
 done
 
@@ -20,7 +20,7 @@ if (( USER_MODE )); then
   ICON_DIR="$HOME/.local/share/icons"
 else
   if (( EUID != 0 )); then
-    exec sudo -p "Password per installare DevTree nel sistema: " "$0" "$@"
+    exec sudo -p "Password to install DevTree system-wide: " "$0" "$@"
   fi
   BIN_DIR="/usr/local/bin"
   APP_DIR="/usr/share/applications"
@@ -31,10 +31,10 @@ if command -v desktop-file-validate >/dev/null 2>&1; then
   desktop-file-validate devtree.desktop
 fi
 
-echo "== Compilazione =="
+echo "== Building =="
 ./build.sh
 
-echo "== Installazione in $BIN_DIR, $APP_DIR, $ICON_DIR =="
+echo "== Installing into $BIN_DIR, $APP_DIR, $ICON_DIR =="
 install -d -m 755 "$BIN_DIR" "$APP_DIR"
 install -m 755 bin/devtree "$BIN_DIR/devtree"
 install -m 644 devtree.desktop "$APP_DIR/devtree.desktop"
@@ -50,10 +50,10 @@ if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database "$APP_DIR"
 fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
-  gtk-update-icon-cache -f -t "$ICON_DIR/hicolor" || echo "Nota: aggiornamento cache icone non riuscito (icone comunque installate)"
+  gtk-update-icon-cache -f -t "$ICON_DIR/hicolor" || echo "Note: icon cache update failed (icons are installed anyway)"
 fi
 
-echo "== Installato: $BIN_DIR/devtree =="
+echo "== Installed: $BIN_DIR/devtree =="
 if (( USER_MODE )) && [[ ":$PATH:" != *":$BIN_DIR:"* ]]; then
-  echo "Nota: aggiungi $BIN_DIR al PATH per avviare 'devtree' dal terminale."
+  echo "Note: add $BIN_DIR to your PATH to run 'devtree' from the terminal."
 fi
