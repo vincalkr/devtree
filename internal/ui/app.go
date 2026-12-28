@@ -106,8 +106,7 @@ func Run(interval int) {
 	split.SetOffset(0.58)
 	w.SetContent(container.NewBorder(toolbar, statusBar, nil, nil, split))
 
-	s.refresh(true)
-	s.tree.CloseAllBranches() // the tree starts collapsed; Expand/Collapse and search still work
+	s.refresh(false) // the tree starts collapsed and nothing is selected
 	go func() {
 		ticker := time.NewTicker(time.Duration(interval) * time.Second)
 		for range ticker.C {
