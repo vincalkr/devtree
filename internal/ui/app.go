@@ -17,6 +17,7 @@ import (
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
+	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/storage"
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
@@ -221,7 +222,13 @@ func (s *state) showInfo() {
 		widget.NewFormItem(i18n.T("info.license"), widget.NewLabel("MIT")),
 	)
 	title := "DevTree · " + i18n.T("info.title")
-	content := container.NewBorder(form, widget.NewSeparator(), nil, nil)
+	gap := canvas.NewRectangle(color.Transparent)
+	gap.SetMinSize(fyne.NewSize(1, 12))
+	footer := &fyne.Container{
+		Layout:  layout.NewCustomPaddedVBoxLayout(0),
+		Objects: []fyne.CanvasObject{widget.NewSeparator(), gap},
+	}
+	content := container.NewBorder(form, footer, nil, nil)
 	dialog.NewCustom(title, i18n.T("ui.close"), content, s.window).Show()
 }
 
