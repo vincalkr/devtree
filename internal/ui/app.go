@@ -310,7 +310,9 @@ func (s *state) rebuildTree(expand bool) {
 	}
 }
 
-// filteredIDs returns nodes matching the search string plus their ancestors.
+// filteredIDs returns the nodes matching the search string, plus the
+// ancestors needed to reach them in the hierarchy. Non-matching branches
+// are hidden entirely.
 func (s *state) filteredIDs() map[string]bool {
 	selected := make(map[string]bool)
 	if s.filter == "" {
@@ -319,40 +321,53 @@ func (s *state) filteredIDs() map[string]bool {
 		}
 		return selected
 	}
-	var match func(d *probe.Device) bool
-	match = func(d *probe.Device) bool {
+	// subtree[id] is true when the node itself or any of its descendants matches.
+	subtree := make(map[string]bool, len(s.snap.ByID))
+	var markSubtree func(d *probe.Device) bool
+	markSubtree = func(d *probe.Device) bool {
 		if d == nil {
 			return false
 		}
-		text := strings.ToLower(strings.Join([]string{
-			d.Name, d.Subtitle, d.Vendor, d.Product, d.DeviceID, d.Serial,
-			d.Driver, d.ClassName, d.Location, d.PortPath, d.ActiveProtocol,
-			d.SpeedLabel, d.Transport, d.PCIController, d.PCILinkSpeed,
-			strings.Join(d.Mounts, " "), strings.Join(d.Interfaces, " "),
-		}, " "))
-		if strings.Contains(text, s.filter) {
-			return true
-		}
+		result := s.selfMatch(d)
 		for _, child := range d.Children {
-			if match(child) {
-				return true
+			if markSubtree(child) {
+				result = true
 			}
 		}
-		return false
+		subtree[d.ID] = result
+		return result
 	}
 	for _, root := range s.snap.Roots {
-		if match(root) {
-			s.collectPath(root, selected)
+		markSubtree(root)
+	}
+	var keep func(d *probe.Device)
+	keep = func(d *probe.Device) {
+		if d == nil || !subtree[d.ID] {
+			return
 		}
+		selected[d.ID] = true
+		for _, child := range d.Children {
+			keep(child)
+		}
+	}
+	for _, root := range s.snap.Roots {
+		keep(root)
 	}
 	return selected
 }
 
-func (s *state) collectPath(d *probe.Device, out map[string]bool) {
-	out[d.ID] = true
-	for _, child := range d.Children {
-		s.collectPath(child, out)
+// selfMatch reports whether the search string occurs in any field of the node.
+func (s *state) selfMatch(d *probe.Device) bool {
+	if d == nil {
+		return false
 	}
+	text := strings.ToLower(strings.Join([]string{
+		d.Name, d.Subtitle, d.Vendor, d.Product, d.DeviceID, d.Serial,
+		d.Driver, d.ClassName, d.Location, d.PortPath, d.ActiveProtocol,
+		d.SpeedLabel, d.Transport, d.PCIController, d.PCILinkSpeed,
+		strings.Join(d.Mounts, " "), strings.Join(d.Interfaces, " "),
+	}, " "))
+	return strings.Contains(text, s.filter)
 }
 
 // createNode builds the row widget used by the tree for both branches and leaves.
