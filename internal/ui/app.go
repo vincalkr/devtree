@@ -220,9 +220,9 @@ func (s *state) showInfo() {
 		widget.NewFormItem(i18n.T("info.repo"), widget.NewHyperlink(repoURL, u)),
 		widget.NewFormItem(i18n.T("info.license"), widget.NewLabel("MIT")),
 	)
-	title := widget.NewLabelWithStyle("DevTree", fyne.TextAlignCenter, fyne.TextStyle{Bold: true})
-	content := container.NewVBox(title, widget.NewSeparator(), form)
-	dialog.NewCustom(i18n.T("info.title"), i18n.T("ui.close"), content, s.window).Show()
+	title := "DevTree · " + i18n.T("info.title")
+	content := container.NewBorder(form, nil, nil, nil)
+	dialog.NewCustom(title, i18n.T("ui.close"), content, s.window).Show()
 }
 
 func (s *state) refresh(expand bool) {
